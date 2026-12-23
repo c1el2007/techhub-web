@@ -95,7 +95,7 @@ export default function Header() {
             </a>
             <Link to="/admin" className="announcement-link">
               <i className="bi bi-speedometer2 me-1" aria-hidden="true" />
-              Cổng Admin
+              Trang quản trị
             </Link>
           </div>
         </div>

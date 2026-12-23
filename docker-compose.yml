@@ -37,9 +37,11 @@ services:
       DB_NAME: ${DB_NAME:-techhub}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080,http://localhost:5173,http://localhost:3000}
       JWT_SECRET: ${JWT_SECRET:-techhub_dev_jwt_secret_change_me}
-      AUTH_REQUIRED: ${AUTH_REQUIRED:-false}
+      AUTH_REQUIRED: ${AUTH_REQUIRED:-true}
     ports:
       - "${BACKEND_PORT:-5000}:5000"
+    volumes:
+      - backend_uploads:/app/uploads
 
   frontend:
     build:
@@ -58,3 +60,4 @@ services:
 
 volumes:
   mysql_data:
+  backend_uploads:

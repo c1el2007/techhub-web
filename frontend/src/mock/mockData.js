@@ -795,3 +795,11 @@ export const initialReviews = {
     { id: 'r4', author: 'Hoàng Long', rating: 5, date: '2026-12-15', comment: 'Màn hình 2.8K cực kỳ nét, đủ cổng HDMI nên lên lớp thuyết trình không phải mang hub.' },
   ],
 }
+
+// Tài khoản thử đồng bộ với database/seed.sql (chỉ dùng cho chế độ npm run dev:mock)
+export const users = [
+  { id: 1, fullName: 'Quản trị viên', username: 'admin', email: 'admin@techhub.vn', password: 'admin123', role: 'admin' },
+  { id: 2, fullName: 'Trần Minh Khoa', username: 'khoatm', email: 'khoa.tm@techhub.vn', password: 'editor123', role: 'editor' },
+  { id: 3, fullName: 'Lê Thu Hà', username: 'halt', email: 'ha.lt@techhub.vn', password: 'editor123', role: 'editor' },
+  { id: 4, fullName: 'Khách hàng thử', username: 'khachhang', email: 'user@techhub.vn', password: 'user123', role: 'user' },
+]

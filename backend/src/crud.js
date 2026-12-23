@@ -92,7 +92,7 @@ export default function crud(table, cfg) {
     const add = (sql, ...v) => { where.push(sql); params.push(...v) }
     const paged = Boolean(q.page || q.limit)
     if (table === 'categories' && q.type) add('t.type = ?', String(q.type))
-    if (cfg.public && paged) add('t.status = ?', cfg.public) // trang người dùng: bỏ hidden/draft
+    if (cfg.public && !req.showAll) add('t.status = ?', cfg.public) // trang người dùng: bỏ hidden/draft
     if (cfg.search && q.search) add(`(${cfg.search.map(c => `${c} LIKE ?`).join(' OR ')})`, ...cfg.search.map(() => `%${q.search}%`))
     if (cfg.categoryType && q.categoryId) add('t.category_id = ?', Number(q.categoryId) || 0)
     if (table === 'products') {
@@ -117,7 +117,11 @@ export default function crud(table, cfg) {
     res.json({ data: rows.map(format), pagination: { page, limit, total, totalPages } })
   })
 
-  router.get('/:id', async (req, res) => res.json(await findOne(idOf(req))))
+  router.get('/:id', async (req, res) => {
+    const item = await findOne(idOf(req))
+    if (cfg.public && !req.showAll && item.status !== cfg.public) fail('Không tìm thấy dữ liệu', 404)
+    res.json(item)
+  })
 
   router.post('/', async (req, res) => {
     const data = await prepare(req.body, true)

@@ -2,7 +2,6 @@ import { Outlet } from 'react-router-dom'
 import FloatingCompareBar from '../FloatingCompareBar'
 import QuickViewModal from '../QuickViewModal'
 import SmartAdvisorModal from '../SmartAdvisorModal'
-import ToastStack from '../ToastStack'
 import Footer from './Footer'
 import Header from './Header'
 
@@ -17,7 +16,6 @@ export default function MainLayout() {
       <FloatingCompareBar />
       <QuickViewModal />
       <SmartAdvisorModal />
-      <ToastStack />
     </div>
   )
 }

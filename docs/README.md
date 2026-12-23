@@ -1,71 +1,82 @@
-# Backend + CSDL TechHub (phần của Phạm Văn Anh Tài)
+# Tài liệu Backend & REST API TechHub
 
-## Chạy local (Node 20+, MySQL 8)
-    mysql -u root -p < database/schema.sql     # xóa và tạo lại bảng
-    mysql -u root -p < database/seed.sql
-    mysql -u root -p -e "CREATE USER 'techhub'@'localhost' IDENTIFIED BY 'doi_mat_khau_nay'; CREATE USER 'techhub'@'127.0.0.1' IDENTIFIED BY 'doi_mat_khau_nay'; GRANT ALL ON techhub.* TO 'techhub'@'localhost'; GRANT ALL ON techhub.* TO 'techhub'@'127.0.0.1';"
-    cd backend
-    cp .env.example .env      # sửa mật khẩu, JWT_SECRET
-    npm install
-    npm run dev               # http://localhost:5000/api/health
-    npm test                  # chỉ chạy trên CSDL thử
+> **Phụ trách chính:** Phạm Văn Anh Tài (Backend + MySQL 8) & Vũ Duy Phước (Tích hợp JWT, `?all=1`, Upload ảnh Multer)
 
-Tài khoản mẫu: admin@techhub.vn / admin123 (đổi trước khi deploy).
+## 1. Chạy cục bộ (Node 20+, MySQL 8)
 
-## Nối giao diện (file .env.development.local của từng app)
-    Admin:       VITE_USE_MOCK=false   VITE_API_URL=http://localhost:5000/api
-    Người dùng:  VITE_USE_MOCK=false   VITE_API_URL=/api   VITE_PROXY_TARGET=http://localhost:5000
+```bash
+mysql -u root -p < database/schema.sql     # xóa và tạo lại 4 bảng
+mysql -u root -p < database/seed.sql       # nạp dữ liệu mẫu (đã chuẩn hóa DATE cho MySQL 8 Strict Mode)
+mysql -u root -p -e "CREATE USER IF NOT EXISTS 'techhub'@'localhost' IDENTIFIED BY 'doi_mat_khau_nay'; CREATE USER IF NOT EXISTS 'techhub'@'127.0.0.1' IDENTIFIED BY 'doi_mat_khau_nay'; GRANT ALL PRIVILEGES ON techhub.* TO 'techhub'@'localhost'; GRANT ALL PRIVILEGES ON techhub.* TO 'techhub'@'127.0.0.1'; FLUSH PRIVILEGES;"
 
-## Bảng API (tiền tố /api)
-| Method | Đường dẫn | Ghi chú |
-|---|---|---|
-| GET | /health | Kiểm tra server + CSDL |
-| POST | /auth/login | {email, password} -> {user} (có token) |
-| GET | /products, /news, /categories, /users | Không có page/limit: mảng; có: {data, pagination} |
-| GET | /{bảng}/:id | Chi tiết |
-| POST | /{bảng} | 201; lỗi dữ liệu 400 |
-| PUT | /{bảng}/:id | Chỉ cập nhật trường được gửi |
-| DELETE | /{bảng}/:id | Danh mục đang dùng: 409 |
+cd backend
+cp .env.example .env      # sửa DB_PASSWORD và JWT_SECRET
+npm install
+npm run dev               # http://localhost:5000/api/health
+npm test                  # chỉ chạy trên CSDL thử/local
+```
 
-Bộ lọc: search, categoryId, sort, minPrice, maxPrice, inStock; type (danh mục).
+Tài khoản mẫu trong `seed.sql` (đổi mật khẩu trước khi deploy public):
+- `admin@techhub.vn` / `admin123` (vai trò `admin` — toàn quyền kể cả quản lý người dùng)
+- `khoa.tm@techhub.vn`, `ha.lt@techhub.vn` (vai trò `editor` — quản lý sản phẩm, tin tức, danh mục, tải ảnh)
 
-## Bảo vệ API trước khi deploy
-Mặc định AUTH_REQUIRED=false: **ai cũng thêm/sửa/xóa được**. Nhờ Thanh thêm vào admin `src/api.js`, sau đó đặt AUTH_REQUIRED=true:
+## 2. Kết nối Frontend & Admin tích hợp
 
-    api.interceptors.request.use((config) => {
-      const token = JSON.parse(localStorage.getItem("user"))?.token;
-      if (token) config.headers.Authorization = `Bearer ${token}`;
-      return config;
-    });
+Giao diện người dùng và trang Quản trị (`/admin/*`) đã được gộp chung vào `frontend/`.
+Vite dev server tự động chuyển tiếp cả `/api` và `/uploads` sang `VITE_PROXY_TARGET` (mặc định `http://localhost:5000`).
 
-Kể cả khi bật, GET sản phẩm/tin tức không phân trang vẫn trả cả bản ẩn/nháp.
+## 3. Bảng REST API (tiền tố `/api`)
 
-## Đưa lên EC2
-    mysql ... < database/schema.sql và seed.sql (chỉ lần đầu)
-    cd backend && npm ci --omit=dev && cp .env.example .env   # sửa .env
-    sudo npm i -g pm2 && pm2 start src/server.js --name techhub-api && pm2 save && pm2 startup
-Nginx dùng khối `location /api/` trong nginx.conf của frontend. Không mở cổng 5000, 3306 ra ngoài.
+| Method | Đường dẫn | Quyền (`AUTH_REQUIRED=true`) | Ghi chú |
+| --- | --- | --- | --- |
+| `GET` | `/api/health` | Công khai | Kiểm tra server + kết nối MySQL |
+| `POST` | `/api/auth/login` | Công khai | `{ email, password }` → `{ user: { ..., token } }` (JWT 8h) |
+| `POST` | `/api/upload` | **Luôn cần** `admin`/`editor` | `multipart/form-data` field `image` (JPG/PNG/WEBP/GIF ≤ 2 MB) → `{ url: "/uploads/..." }` |
+| `GET` | `/uploads/:filename` | Công khai | Phục vụ tệp ảnh đã tải lên từ `backend/uploads/` |
+| `GET` | `/api/products`, `/api/news` | Công khai (thêm `?all=1` cần `admin`/`editor`) | Mặc định chỉ trả `active`/`published`; có `page`/`limit` trả `{ data, pagination }` |
+| `GET` | `/api/products/:id`, `/api/news/:id` | Công khai (ẩn `hidden`/`draft` trừ khi có `?all=1`) | Chi tiết 1 bản ghi |
+| `GET` | `/api/categories` | Công khai | Lọc `?type=product\|news`, tìm kiếm `?search=`, phân trang `?page=&limit=` |
+| `GET` | `/api/users` | `admin` | Tìm kiếm `?search=`, phân trang `?page=&limit=`; không bao giờ trả `password_hash` |
+| `POST / PUT / DELETE` | `/api/{products\|news\|categories}` | `admin`, `editor` | Tạo (`201`), cập nhật từng phần (`200`), xóa (`200`; danh mục đang dùng: `409`) |
+| `POST / PUT / DELETE` | `/api/users` | `admin` | Quản lý tài khoản, tự băm mật khẩu bằng `bcryptjs` |
 
-## ERD
+**Bộ lọc hỗ trợ:** `search`, `categoryId`, `sort` (`price_asc`, `price_desc`, `rating`, `popular`), `minPrice`, `maxPrice`, `inStock=true`, `type` (danh mục), `all=1` (xem cả bản ẩn/nháp cho trang Quản trị).
+
+## 4. Bảo mật & Triển khai
+
+- Mặc định trong `backend/.env.example`, `AUTH_REQUIRED=true`: toàn bộ thao tác ghi dữ liệu, `GET /api/users` và `?all=1` đều yêu cầu header `Authorization: Bearer <token>`.
+- API `/api/upload` luôn yêu cầu JWT hợp lệ (`admin`/`editor`) kể cả khi `AUTH_REQUIRED=false`.
+- Xem chi tiết triển khai AWS EC2 + Nginx + PM2 tại [DEPLOY_AWS_EC2.md](DEPLOY_AWS_EC2.md) và báo cáo CSDL tại [DATABASE_REPORT.md](DATABASE_REPORT.md).
+
+## 5. Sơ đồ ERD tổng quan
+
 ```mermaid
 erDiagram
   categories ||--o{ products : "có"
   categories ||--o{ news : "có"
-  categories { int id PK
+  categories {
+    int id PK
     string name
-    enum type }
-  products { int id PK
+    enum type
+  }
+  products {
+    int id PK
     int category_id FK
     string name
     bigint price
     int stock
-    enum status }
-  news { int id PK
+    enum status
+  }
+  news {
+    int id PK
     int category_id FK
     string title
-    enum status }
-  users { int id PK
+    enum status
+  }
+  users {
+    int id PK
     string email UK
     string password_hash
-    enum role }
+    enum role
+  }
 ```

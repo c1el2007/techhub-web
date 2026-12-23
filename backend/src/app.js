@@ -3,6 +3,8 @@ import express from 'express'
 import cors from 'cors'
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
+import { checkRole } from './auth.js'
+import upload, { UPLOAD_DIR } from './upload.js'
 import db from './db.js'
 import crud, { HttpError } from './crud.js'
 import resources from './resources.js'
@@ -37,14 +39,23 @@ app.post('/api/auth/login', async (req, res) => {
 // AUTH_REQUIRED=true: ghi dữ liệu cần admin/editor, mục người dùng chỉ admin
 const guard = name => (req, res, next) => {
   if (!authRequired || (req.method === 'GET' && name !== 'users')) return next()
-  let user
-  try { user = jwt.verify((req.headers.authorization || '').replace('Bearer ', ''), secret) }
-  catch { throw new HttpError(401, 'Vui lòng đăng nhập lại') }
-  if (!(name === 'users' ? ['admin'] : ['admin', 'editor']).includes(user.role)) throw new HttpError(403, 'Không đủ quyền')
+  checkRole(req, name === 'users' ? ['admin'] : ['admin', 'editor'])
   next()
 }
 
-for (const [name, cfg] of Object.entries(resources)) app.use(`/api/${name}`, guard(name), crud(name, cfg))
+// Trang Admin gọi kèm ?all=1: chỉ admin/editor mới được xem bản ẩn, bản nháp
+const staffView = (req, res, next) => {
+  if (req.method === 'GET' && req.query.all) {
+    if (authRequired) checkRole(req, ['admin', 'editor'])
+    req.showAll = true
+  }
+  next()
+}
+
+app.use('/api/upload', upload)
+app.use('/uploads', express.static(UPLOAD_DIR))
+
+for (const [name, cfg] of Object.entries(resources)) app.use(`/api/${name}`, guard(name), staffView, crud(name, cfg))
 
 app.use((req, res) => res.status(404).json({ message: 'API không tồn tại' }))
 

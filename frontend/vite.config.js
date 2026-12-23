@@ -9,6 +9,10 @@ export default defineConfig(({ mode }) => {
     server: {
       port: 5173,
       proxy: {
+        '/uploads': {
+          target: env.VITE_PROXY_TARGET || 'http://localhost:5000',
+          changeOrigin: true,
+        },
         '/api': {
           target: env.VITE_PROXY_TARGET || 'http://localhost:5000',
           changeOrigin: true,

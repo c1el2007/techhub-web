@@ -10,6 +10,7 @@ const newest = 't.created_at DESC, t.id DESC'
 export default {
   categories: {
     order: 't.id',
+    search: ['t.name', 't.description'],
     fields: {
       name: text('name', 100, { required: true }),
       type: oneOf('type', ['product', 'news']),
@@ -60,6 +61,7 @@ export default {
   },
   users: {
     order: 't.id DESC',
+    search: ['t.full_name', 't.username', 't.email'],
     fields: {
       fullName: text('full_name', 100, { required: true }),
       username: text('username', 50, { required: true }),

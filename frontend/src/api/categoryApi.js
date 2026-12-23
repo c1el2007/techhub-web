@@ -1,5 +1,5 @@
 import axiosClient from './axiosClient'
-import { cleanParams, normalizeCategory, unwrapItem } from './normalize'
+import { cleanParams, normalizeCategory, normalizeList, unwrapItem } from './normalize'
 
 const categoryApi = {
   // type?: 'product' | 'news' (tương thích cả Backend có hoặc chưa có cột type)
@@ -14,6 +14,14 @@ const categoryApi = {
       }
       return normalized
     })
+  },
+
+  // Danh sách có tìm kiếm + phân trang cho trang Quản trị
+  getPage(params = {}) {
+    const query = cleanParams(params)
+    return axiosClient
+      .get('/categories', { params: query })
+      .then((res) => normalizeList(res.data, normalizeCategory, query))
   },
 
   create(data) {

@@ -79,6 +79,17 @@ export function normalizeNews(n) {
   }
 }
 
+export function normalizeUser(u) {
+  if (!u) return null
+  return {
+    id: Number(u.id),
+    fullName: pick(u, 'full_name', 'fullName') ?? '',
+    username: u.username ?? '',
+    email: u.email ?? '',
+    role: u.role ?? 'user',
+  }
+}
+
 export function unwrapItem(body) {
   if (body && typeof body === 'object' && body.data && !Array.isArray(body.data)) {
     return body.data

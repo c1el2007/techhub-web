@@ -1,16 +1,16 @@
 # TechHub — Website Giới Thiệu Sản Phẩm & Tin Tức Công Nghệ
 
 > **Học phần:** Công nghệ Web — Trường Đại học Thủy lợi (TLU)  
-> **Đề tài 10 — Nhóm 2:** Website giới thiệu sản phẩm & tin tức công nghệ (React 19 + Vite + Bootstrap 5 + Node.js/Express + MySQL 8)
+> **Đề tài 10 — Nhóm 2:** Website giới thiệu sản phẩm & tin tức công nghệ (React 19 + Vite + Bootstrap 5 + Reactstrap + Node.js/Express 5 + Multer + JWT + MySQL 8)
 
-## Phân công thành viên nhóm 2
+## Phân công & Tích hợp đầy đủ 4 thành viên nhóm 2
 
-| Thành viên | Vai trò chính | Thư mục / Phạm vi |
+| Thành viên | Phần phụ trách đã tích hợp trong repository | Thư mục / Tệp chính |
 | --- | --- | --- |
-| **Nguyễn Quang An** | Frontend người dùng (React + Bootstrap 5 + Axios), kiểm thử UI & ghép tài liệu | `frontend/` |
-| **Phạm Văn Anh Tài** | Backend REST API (Node.js/Express) & thiết kế CSDL MySQL 8 | `backend/`, `database/`, `docs/` |
-| **Đàm Văn Thanh** | Giao diện Quản trị (Admin CRUD Sản phẩm, Tin tức, Danh mục, Người dùng) | Tích hợp vào `/admin` hoặc thư mục `admin/` (cổng `3000`) |
-| **Vũ Duy Phước** | Phân tích yêu cầu (BA), chức năng bổ sung, tích hợp, kiểm thử & deploy AWS EC2 + Nginx | Tích hợp toàn hệ thống, `deploy/`, Nginx + PM2 |
+| **Nguyễn Quang An** | Giao diện người dùng (Trang chủ, Sản phẩm, Tin tức, So sánh, Gợi ý thông minh, Đã lưu, Dark Mode, bộ 27 ảnh), tầng Axios & chuẩn hóa API, ghép tài liệu | `frontend/src/pages/`, `frontend/src/components/`, `frontend/public/images/` |
+| **Phạm Văn Anh Tài** | Backend REST API (Express 5 + `mysql2` + `bcryptjs` + JWT), thiết kế CSDL MySQL 8 (`schema.sql`, `seed.sql`), kiểm thử API & Postman Collection | `backend/src/`, `database/`, `docs/` |
+| **Đàm Văn Thanh** | Giao diện Quản trị (Đăng nhập, Tổng quan, CRUD Sản phẩm, Tin tức, Danh mục, Người dùng) | `frontend/src/admin/pages/`, `frontend/src/admin/components/SideBar.jsx`, `admin.css` |
+| **Vũ Duy Phước** | Tích hợp Admin vào `/admin/*`, phân quyền JWT (`auth.js`, `?all=1`), tải ảnh (`upload.js` + `ImageUpload.jsx`), tìm kiếm & phân trang Admin, kiểm thử & hướng dẫn deploy AWS EC2/Nginx | `backend/src/auth.js`, `backend/src/upload.js`, `frontend/src/admin/`, `frontend/src/auth/`, `docs/DEPLOY_AWS_EC2.md` |
 
 ---
 
@@ -18,26 +18,34 @@
 
 ```text
 techhub-web/
-├── frontend/                  # Giao diện người dùng (React 19 + Vite + Bootstrap 5)
-│   ├── public/images/         # 27 ảnh sản phẩm, tin tức và hero (khớp 100% seed.sql)
-│   ├── src/                   # Components, Pages, API client (Axios + normalize), Mock fallback
-│   ├── nginx.conf             # Cấu hình Nginx cho AWS EC2 (proxy /api/ -> 127.0.0.1:5000)
+├── frontend/                     # Ứng dụng React 19 + Vite (gộp cả trang Người dùng & /admin)
+│   ├── public/images/            # 27 ảnh sản phẩm, tin tức & hero (khớp 100% database/seed.sql)
+│   ├── src/
+│   │   ├── pages/                # Giao diện người dùng (/, /products, /news, /compare, /saved, /contact)
+│   │   ├── admin/                # Giao diện Quản trị lazy-load (/admin/dashboard, products, news, categories, users)
+│   │   ├── api/                  # axiosClient (tự gắn JWT + auto logout 401), productApi, newsApi, categoryApi, userApi, authApi, uploadApi
+│   │   ├── auth/                 # session.js quản lý phiên đăng nhập
+│   │   └── mock/                 # Dữ liệu mẫu & mockAdapter đầy đủ cho chế độ npm run dev:mock
+│   ├── e2e/ui_test.py            # Kiểm thử tự động Desktop + Mobile + Admin bằng Playwright
+│   ├── nginx.conf                # Cấu hình Nginx AWS EC2 (/, /api/, /uploads/)
 │   └── Dockerfile
-├── backend/                   # REST API (Node.js + Express 5 + mysql2 + JWT + bcryptjs)
-│   ├── src/                   # app.js, server.js, db.js, crud.js, resources.js
-│   ├── test/api.test.js       # Bộ kiểm thử tích hợp API (node --test)
+├── backend/                      # REST API Node.js + Express 5 + MySQL 8
+│   ├── src/                      # app.js, server.js, db.js, auth.js, upload.js, crud.js, resources.js
+│   ├── test/api.test.js          # Kiểm thử tích hợp API (node --test)
 │   ├── .env.example
 │   └── Dockerfile
-├── database/                  # Cơ sở dữ liệu MySQL 8
-│   ├── schema.sql             # 4 bảng: categories, products, news, users
-│   └── seed.sql               # 9 danh mục, 17 sản phẩm, 11 tin tức, 3 tài khoản mẫu
-├── docs/                      # Tài liệu kỹ thuật Backend & kiểm thử API
-│   ├── README.md              # Tài liệu chi tiết Backend, ERD, bảo mật JWT & EC2
+├── database/                     # Cơ sở dữ liệu MySQL 8
+│   ├── schema.sql                # 4 bảng: categories, products, news, users
+│   └── seed.sql                  # 9 danh mục, 17 sản phẩm, 11 tin tức, 3 tài khoản mẫu
+├── docs/                         # Tài liệu BTL & kiểm thử
+│   ├── README.md                 # Tài liệu API & ERD
+│   ├── DATABASE_REPORT.md        # Báo cáo thiết kế & triển khai CSDL (Chương 2)
+│   ├── DEPLOY_AWS_EC2.md         # Hướng dẫn triển khai AWS EC2 + Nginx + PM2 & Test Cases (Chương 5)
 │   └── TechHub.postman_collection.json
-├── deploy/nginx.docker.conf   # Cấu hình Nginx cho Docker Compose
-├── scripts/dev.mjs            # Chạy song song Backend (5000) + Frontend (5173)
-├── docker-compose.yml         # Chạy toàn bộ stack (MySQL + API + Web) bằng 1 lệnh
-└── package.json               # Các lệnh tiện ích dùng chung cho cả nhóm
+├── deploy/nginx.docker.conf      # Cấu hình Nginx riêng cho Docker Compose
+├── scripts/dev.mjs               # Chạy song song Backend (:5000) + Frontend (:5173)
+├── docker-compose.yml            # Chạy toàn bộ stack (MySQL 8 + API + Nginx) bằng 1 lệnh
+└── package.json                  # Script tiện ích cấp gốc
 ```
 
 ---
@@ -48,7 +56,7 @@ techhub-web/
 - **Node.js 20+** (khuyến nghị Node 22 LTS) và **npm 10+**
 - **MySQL 8.0+** (hoặc dùng Docker Desktop ở Cách 3)
 
-### Cách 1: Chạy Full-stack (MySQL 8 + Backend + Frontend)
+### Cách 1: Chạy Full-stack (MySQL 8 + Backend + Frontend + Admin)
 
 **Bước 1 — Khởi tạo CSDL MySQL:**
 ```bash
@@ -65,111 +73,54 @@ cp backend/.env.example backend/.env
 # Windows PowerShell
 Copy-Item backend\.env.example backend\.env
 ```
-Mở `backend/.env` và cập nhật `DB_PASSWORD`, `JWT_SECRET` khớp với tài khoản MySQL bạn vừa tạo.
+Mở `backend/.env`, điền `DB_PASSWORD` khớp với bước 1 và đổi `JWT_SECRET` thành chuỗi bí mật của bạn (`AUTH_REQUIRED=true` đã bật mặc định để bảo vệ API ghi và upload ảnh).
 
-**Bước 3 — Cài đặt thư viện cho cả Backend & Frontend:**
+**Bước 3 — Cài đặt thư viện & chạy đồng thời Backend + Frontend:**
 ```bash
 npm run install:all
-```
-
-**Bước 4 — Chạy đồng thời Backend (cổng `5000`) và Frontend (cổng `5173`):**
-```bash
 npm run dev
 ```
-- Giao diện người dùng: `http://localhost:5173` (Vite tự proxy `/api/*` sang `http://localhost:5000`)
-- Kiểm tra sức khỏe API: `http://localhost:5000/api/health` → `{"status":"ok"}`
-- Cổng Admin Gateway: `http://localhost:5173/admin`
-
-> Hoặc chạy từng phần ở 2 terminal riêng: `npm run dev:backend` và `npm run dev:frontend`.
+- **Trang người dùng:** `http://localhost:5173`
+- **Trang quản trị (Admin):** `http://localhost:5173/admin` (đăng nhập mẫu: `admin@techhub.vn` / `admin123`)
+- **Kiểm tra sức khỏe API:** `http://localhost:5000/api/health` → `{"status":"ok"}`
 
 ---
 
-### Cách 2: Chạy nhanh Frontend bằng dữ liệu mẫu (chưa cần cài MySQL)
+### Cách 2: Chạy nhanh giao diện bằng Mock Data (chưa cần cài MySQL)
 
-Dành cho thành viên chỉ chỉnh sửa giao diện UI:
+Toàn bộ trang người dùng **và** trang Quản trị `/admin` (đăng nhập, tìm kiếm, phân trang, CRUD, upload ảnh giả lập) đều hoạt động ở chế độ Mock:
 ```bash
 npm --prefix frontend install
 npm run dev:mock
 ```
-Mở `http://localhost:5173` — Frontend sẽ đọc `.env.mock` (`VITE_USE_MOCK=true`) và chạy hoàn toàn bằng dữ liệu mẫu đồng bộ sẵn trong `frontend/src/mock/`.
+Mở `http://localhost:5173` (người dùng) hoặc `http://localhost:5173/admin` (`admin@techhub.vn` / `admin123` hoặc `khoa.tm@techhub.vn` / `editor123`).
 
 ---
 
 ### Cách 3: Chạy toàn bộ hệ thống bằng Docker (1 lệnh duy nhất)
 
-Nếu máy đã cài **Docker Desktop**:
 ```bash
 docker compose up --build
 ```
-Docker tự động khởi tạo MySQL 8, nạp sẵn `database/schema.sql` + `database/seed.sql`, bật Express API tại `http://localhost:5000/api/health` và Nginx Frontend tại `http://localhost:8080`.
-
----
-
-## Tài khoản mẫu & Danh sách API
-
-- **Tài khoản quản trị mẫu** (đổi mật khẩu trước khi deploy public): `admin@techhub.vn` / `admin123`
-- **Postman Collection:** Import file `docs/TechHub.postman_collection.json` vào Postman để thử toàn bộ API.
-
-| Method | Đường dẫn | Mô tả |
-| --- | --- | --- |
-| `GET` | `/api/health` | Kiểm tra kết nối Backend & MySQL |
-| `POST` | `/api/auth/login` | Đăng nhập quản trị (`{ email, password }` → `{ user }` kèm JWT `token`) |
-| `GET` | `/api/categories?type=product\|news` | Lấy danh sách danh mục |
-| `GET` | `/api/products?search=&categoryId=&sort=&minPrice=&maxPrice=&inStock=&page=&limit=` | Danh sách sản phẩm (có `page`/`limit` tự lọc `status='active'` & trả `{ data, pagination }`; không có thì trả mảng cho Admin) |
-| `GET` | `/api/news?search=&categoryId=&sort=&page=&limit=` | Danh sách tin tức (có `page`/`limit` tự lọc `status='published'`) |
-| `GET` | `/api/{products\|news\|categories\|users}/:id` | Chi tiết 1 bản ghi |
-| `POST / PUT / DELETE` | `/api/{products\|news\|categories\|users}` | CRUD quản trị (bật `AUTH_REQUIRED=true` trước khi deploy public) |
-
-Xem chi tiết kiến trúc Backend, ERD và hướng dẫn bảo vệ JWT tại [`docs/README.md`](docs/README.md).
+Docker tự khởi tạo MySQL 8 + nạp sẵn `schema.sql` và `seed.sql`, bật Backend API (`:5000`, lưu ảnh upload bền vững trong volume `backend_uploads`) và Nginx Frontend + Admin tại `http://localhost:8080`.
 
 ---
 
 ## Kiểm tra chất lượng & Kiểm thử
 
 ```bash
-# Kiểm tra cú pháp & lint mã nguồn Frontend (oxlint)
+# Kiểm tra cú pháp & lint mã nguồn Frontend + Admin (oxlint)
 npm run lint
 
-# Build bản production cho Frontend
+# Build bản production (tách riêng chunk lazy-load cho /admin)
 npm run build
 
-# Chạy bộ test API Backend (lưu ý: chỉ chạy trên CSDL thử/local)
+# Chạy bộ test API Backend (chỉ chạy trên CSDL thử/local)
 npm run test:backend
 ```
 
----
-
-## Triển khai lên AWS EC2 (Nginx + PM2 + MySQL)
-
-1. **CSDL:** Nạp `database/schema.sql` và `database/seed.sql` lên MySQL trên server (chỉ chạy lần đầu).
-2. **Backend:**
-   ```bash
-   cd backend
-   npm ci --omit=dev
-   cp .env.example .env   # điền mật khẩu mạnh, JWT_SECRET và đặt AUTH_REQUIRED=true
-   pm2 start src/server.js --name techhub-api
-   pm2 save && pm2 startup
-   ```
-3. **Frontend & Nginx:**
-   ```bash
-   cd frontend
-   npm ci && npm run build
-   ```
-   Sao chép `frontend/dist/` lên thư mục web của Nginx và dùng cấu hình mẫu trong `frontend/nginx.conf` (chuyển tiếp `/api/` sang `127.0.0.1:5000` và `try_files` cho React Router). Không mở công khai cổng `5000` và `3306` trên Security Group.
-
----
-
-## Quy trình làm việc nhóm trên GitHub
-
-1. **Cập nhật code mới nhất trước khi làm việc:**
-   ```bash
-   git checkout main
-   git pull origin main
-   ```
-2. **Tạo nhánh riêng cho từng tính năng / thành viên:**
-   ```bash
-   git checkout -b feat/ten-chuc-nang
-   ```
-3. **Không bao giờ commit file chứa mật khẩu:** File `backend/.env` và `frontend/.env.*.local` đã được chặn trong `.gitignore`. Khi thêm biến mới, chỉ cập nhật `.env.example`.
-4. **Kiểm tra trước khi tạo Pull Request:** Chạy `npm run lint` và `npm run build` để đảm bảo không lỗi biên dịch.
-5. **Tích hợp thêm giao diện Admin (`admin-product-news`):** Có thể đặt vào thư mục `admin/` ở cấp gốc (chạy cổng `3000`, đã có sẵn trong `CORS_ORIGIN` của Backend và `VITE_ADMIN_URL` của Frontend).
+## Tài liệu chi tiết trong thư mục `docs/`
+- [docs/README.md](docs/README.md) — Đặc tả REST API, bảo mật JWT, tải ảnh & ERD
+- [docs/DATABASE_REPORT.md](docs/DATABASE_REPORT.md) — Báo cáo thiết kế & triển khai CSDL MySQL 8
+- [docs/DEPLOY_AWS_EC2.md](docs/DEPLOY_AWS_EC2.md) — Hướng dẫn triển khai AWS EC2 + Nginx + PM2 & bảng Test Cases
+- [docs/TechHub.postman_collection.json](docs/TechHub.postman_collection.json) — Bộ kiểm thử Postman (tự lưu `{{token}}` sau khi đăng nhập)

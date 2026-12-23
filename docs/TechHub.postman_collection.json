@@ -1,343 +1,281 @@
 {
- "info": {
-  "name": "TechHub API",
-  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
- },
- "variable": [
-  {
-   "key": "base",
-   "value": "http://localhost:5000/api"
-  }
- ],
- "item": [
-  {
-   "name": "POST /auth/login",
-   "request": {
-    "method": "POST",
-    "url": "{{base}}/auth/login",
-    "header": [
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "body": {
-     "mode": "raw",
-     "raw": "{\n  \"email\": \"admin@techhub.vn\",\n  \"password\": \"admin123\"\n}"
-    }
-   }
+  "info": {
+    "name": "TechHub API (Full-stack)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
-  {
-   "name": "products",
-   "item": [
+  "variable": [
     {
-     "name": "GET /products",
-     "request": {
-      "method": "GET",
-      "url": "{{base}}/products",
-      "header": [
-       {
-        "key": "Content-Type",
-        "value": "application/json"
-       }
-      ]
-     }
+      "key": "base",
+      "value": "http://localhost:5000/api"
     },
     {
-     "name": "POST /products",
-     "request": {
-      "method": "POST",
-      "url": "{{base}}/products",
-      "header": [
-       {
-        "key": "Content-Type",
-        "value": "application/json"
-       }
-      ],
-      "body": {
-       "mode": "raw",
-       "raw": "{\n  \"name\": \"Sản phẩm thử\",\n  \"categoryId\": 1,\n  \"price\": 1000,\n  \"stock\": 5\n}"
-      }
-     }
-    },
-    {
-     "name": "GET /products/:id",
-     "request": {
-      "method": "GET",
-      "url": "{{base}}/products/:id",
-      "header": [
-       {
-        "key": "Content-Type",
-        "value": "application/json"
-       }
-      ]
-     }
-    },
-    {
-     "name": "PUT /products/:id",
-     "request": {
-      "method": "PUT",
-      "url": "{{base}}/products/:id",
-      "header": [
-       {
-        "key": "Content-Type",
-        "value": "application/json"
-       }
-      ],
-      "body": {
-       "mode": "raw",
-       "raw": "{\n  \"name\": \"Sản phẩm thử\",\n  \"categoryId\": 1,\n  \"price\": 1000,\n  \"stock\": 5\n}"
-      }
-     }
-    },
-    {
-     "name": "DELETE /products/:id",
-     "request": {
-      "method": "DELETE",
-      "url": "{{base}}/products/:id",
-      "header": [
-       {
-        "key": "Content-Type",
-        "value": "application/json"
-       }
-      ]
-     }
+      "key": "token",
+      "value": ""
     }
-   ]
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
   },
-  {
-   "name": "news",
-   "item": [
+  "item": [
     {
-     "name": "GET /news",
-     "request": {
-      "method": "GET",
-      "url": "{{base}}/news",
-      "header": [
-       {
-        "key": "Content-Type",
-        "value": "application/json"
-       }
-      ]
-     }
-    },
-    {
-     "name": "POST /news",
-     "request": {
-      "method": "POST",
-      "url": "{{base}}/news",
-      "header": [
-       {
-        "key": "Content-Type",
-        "value": "application/json"
-       }
-      ],
-      "body": {
-       "mode": "raw",
-       "raw": "{\n  \"title\": \"Tin thử\",\n  \"categoryId\": 6\n}"
+      "name": "GET /health",
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "GET",
+        "url": "{{base}}/health"
       }
-     }
     },
     {
-     "name": "GET /news/:id",
-     "request": {
-      "method": "GET",
-      "url": "{{base}}/news/:id",
-      "header": [
-       {
-        "key": "Content-Type",
-        "value": "application/json"
-       }
-      ]
-     }
-    },
-    {
-     "name": "PUT /news/:id",
-     "request": {
-      "method": "PUT",
-      "url": "{{base}}/news/:id",
-      "header": [
-       {
-        "key": "Content-Type",
-        "value": "application/json"
-       }
+      "name": "POST /auth/login (tự lưu {{token}})",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json?.user?.token) pm.collectionVariables.set('token', json.user.token);"
+            ]
+          }
+        }
       ],
-      "body": {
-       "mode": "raw",
-       "raw": "{\n  \"title\": \"Tin thử\",\n  \"categoryId\": 6\n}"
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "POST",
+        "url": "{{base}}/auth/login",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@techhub.vn\",\n  \"password\": \"admin123\"\n}"
+        }
       }
-     }
     },
     {
-     "name": "DELETE /news/:id",
-     "request": {
-      "method": "DELETE",
-      "url": "{{base}}/news/:id",
-      "header": [
-       {
-        "key": "Content-Type",
-        "value": "application/json"
-       }
+      "name": "POST /upload (tải ảnh sản phẩm/tin tức)",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/upload",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "image", "type": "file", "src": "" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "products",
+      "item": [
+        {
+          "name": "GET /products (công khai, phân trang & lọc)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{base}}/products?page=1&limit=8&sort=newest"
+          }
+        },
+        {
+          "name": "GET /products?all=1 (Admin xem cả bản ẩn)",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/products?page=1&limit=6&all=1"
+          }
+        },
+        {
+          "name": "POST /products",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/products",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sản phẩm thử\",\n  \"brand\": \"TechHub\",\n  \"categoryId\": 1,\n  \"price\": 1000000,\n  \"stock\": 5,\n  \"status\": \"active\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /products/:id",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{base}}/products/1"
+          }
+        },
+        {
+          "name": "PUT /products/:id",
+          "request": {
+            "method": "PUT",
+            "url": "{{base}}/products/1",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stock\": 20\n}"
+            }
+          }
+        },
+        {
+          "name": "DELETE /products/:id",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base}}/products/:id"
+          }
+        }
       ]
-     }
+    },
+    {
+      "name": "news",
+      "item": [
+        {
+          "name": "GET /news (công khai, phân trang)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{base}}/news?page=1&limit=6"
+          }
+        },
+        {
+          "name": "GET /news?all=1 (Admin xem cả bản nháp)",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/news?page=1&limit=6&all=1"
+          }
+        },
+        {
+          "name": "POST /news",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/news",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Tin thử\",\n  \"categoryId\": 6,\n  \"author\": \"Ban biên tập TechHub\",\n  \"summary\": \"Tóm tắt bài viết\",\n  \"content\": \"Nội dung chi tiết\",\n  \"status\": \"draft\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /news/:id",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{base}}/news/1"
+          }
+        },
+        {
+          "name": "PUT /news/:id",
+          "request": {
+            "method": "PUT",
+            "url": "{{base}}/news/1",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"published\"\n}"
+            }
+          }
+        },
+        {
+          "name": "DELETE /news/:id",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base}}/news/:id"
+          }
+        }
+      ]
+    },
+    {
+      "name": "categories",
+      "item": [
+        {
+          "name": "GET /categories",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{base}}/categories?type=product"
+          }
+        },
+        {
+          "name": "POST /categories",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/categories",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Danh mục thử\",\n  \"type\": \"product\",\n  \"description\": \"Mô tả ngắn\"\n}"
+            }
+          }
+        },
+        {
+          "name": "PUT /categories/:id",
+          "request": {
+            "method": "PUT",
+            "url": "{{base}}/categories/:id",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Danh mục đã sửa\",\n  \"type\": \"product\"\n}"
+            }
+          }
+        },
+        {
+          "name": "DELETE /categories/:id",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base}}/categories/:id"
+          }
+        }
+      ]
+    },
+    {
+      "name": "users (chỉ Admin)",
+      "item": [
+        {
+          "name": "GET /users",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/users?page=1&limit=6"
+          }
+        },
+        {
+          "name": "POST /users",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/users",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Người thử\",\n  \"username\": \"thu\",\n  \"email\": \"thu@techhub.vn\",\n  \"password\": \"123456\",\n  \"role\": \"editor\"\n}"
+            }
+          }
+        },
+        {
+          "name": "PUT /users/:id",
+          "request": {
+            "method": "PUT",
+            "url": "{{base}}/users/:id",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Người thử cập nhật\",\n  \"role\": \"editor\"\n}"
+            }
+          }
+        },
+        {
+          "name": "DELETE /users/:id",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base}}/users/:id"
+          }
+        }
+      ]
     }
-   ]
-  },
-  {
-   "name": "categories",
-   "item": [
-    {
-     "name": "GET /categories",
-     "request": {
-      "method": "GET",
-      "url": "{{base}}/categories",
-      "header": [
-       {
-        "key": "Content-Type",
-        "value": "application/json"
-       }
-      ]
-     }
-    },
-    {
-     "name": "POST /categories",
-     "request": {
-      "method": "POST",
-      "url": "{{base}}/categories",
-      "header": [
-       {
-        "key": "Content-Type",
-        "value": "application/json"
-       }
-      ],
-      "body": {
-       "mode": "raw",
-       "raw": "{\n  \"name\": \"Danh mục thử\",\n  \"type\": \"product\"\n}"
-      }
-     }
-    },
-    {
-     "name": "GET /categories/:id",
-     "request": {
-      "method": "GET",
-      "url": "{{base}}/categories/:id",
-      "header": [
-       {
-        "key": "Content-Type",
-        "value": "application/json"
-       }
-      ]
-     }
-    },
-    {
-     "name": "PUT /categories/:id",
-     "request": {
-      "method": "PUT",
-      "url": "{{base}}/categories/:id",
-      "header": [
-       {
-        "key": "Content-Type",
-        "value": "application/json"
-       }
-      ],
-      "body": {
-       "mode": "raw",
-       "raw": "{\n  \"name\": \"Danh mục thử\",\n  \"type\": \"product\"\n}"
-      }
-     }
-    },
-    {
-     "name": "DELETE /categories/:id",
-     "request": {
-      "method": "DELETE",
-      "url": "{{base}}/categories/:id",
-      "header": [
-       {
-        "key": "Content-Type",
-        "value": "application/json"
-       }
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "name": "users",
-   "item": [
-    {
-     "name": "GET /users",
-     "request": {
-      "method": "GET",
-      "url": "{{base}}/users",
-      "header": [
-       {
-        "key": "Content-Type",
-        "value": "application/json"
-       }
-      ]
-     }
-    },
-    {
-     "name": "POST /users",
-     "request": {
-      "method": "POST",
-      "url": "{{base}}/users",
-      "header": [
-       {
-        "key": "Content-Type",
-        "value": "application/json"
-       }
-      ],
-      "body": {
-       "mode": "raw",
-       "raw": "{\n  \"fullName\": \"Người thử\",\n  \"username\": \"thu\",\n  \"email\": \"thu@x.vn\",\n  \"password\": \"123456\"\n}"
-      }
-     }
-    },
-    {
-     "name": "GET /users/:id",
-     "request": {
-      "method": "GET",
-      "url": "{{base}}/users/:id",
-      "header": [
-       {
-        "key": "Content-Type",
-        "value": "application/json"
-       }
-      ]
-     }
-    },
-    {
-     "name": "PUT /users/:id",
-     "request": {
-      "method": "PUT",
-      "url": "{{base}}/users/:id",
-      "header": [
-       {
-        "key": "Content-Type",
-        "value": "application/json"
-       }
-      ],
-      "body": {
-       "mode": "raw",
-       "raw": "{\n  \"fullName\": \"Người thử\",\n  \"username\": \"thu\",\n  \"email\": \"thu@x.vn\",\n  \"password\": \"123456\"\n}"
-      }
-     }
-    },
-    {
-     "name": "DELETE /users/:id",
-     "request": {
-      "method": "DELETE",
-      "url": "{{base}}/users/:id",
-      "header": [
-       {
-        "key": "Content-Type",
-        "value": "application/json"
-       }
-      ]
-     }
-    }
-   ]
-  }
- ]
+  ]
 }

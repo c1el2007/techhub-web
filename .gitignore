@@ -1,5 +1,6 @@
-# Dependencies
+# Dependencies & runtime uploads
 node_modules/
+backend/uploads/
 
 # Build outputs
 dist/

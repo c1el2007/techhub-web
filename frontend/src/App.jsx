@@ -1,9 +1,10 @@
+import { Suspense, lazy } from 'react'
 import { BrowserRouter, MemoryRouter, Route, Routes } from 'react-router-dom'
 import MainLayout from './components/layout/MainLayout'
 import ScrollToTop from './components/ScrollToTop'
+import ToastStack from './components/ToastStack'
 import { StoreProvider } from './context/StoreContext'
 import AboutContactPage from './pages/AboutContactPage'
-import AdminPage from './pages/admin/AdminPage'
 import ComparePage from './pages/ComparePage'
 import HomePage from './pages/HomePage'
 import NewsDetailPage from './pages/NewsDetailPage'
@@ -12,6 +13,9 @@ import NotFoundPage from './pages/NotFoundPage'
 import ProductDetailPage from './pages/ProductDetailPage'
 import ProductListPage from './pages/ProductListPage'
 import SavedPage from './pages/SavedPage'
+
+// Chỉ tải mã giao diện Quản trị khi người dùng truy cập /admin
+const AdminApp = lazy(() => import('./admin/AdminApp'))
 
 const Router = import.meta.env.VITE_ROUTER === 'memory' ? MemoryRouter : BrowserRouter
 
@@ -35,9 +39,17 @@ export default function App() {
             <Route path="*" element={<NotFoundPage />} />
           </Route>
 
-          {/* Route dành riêng cho trang quản trị (Chương 4) */}
-          <Route path="/admin/*" element={<AdminPage />} />
+          {/* Giao diện quản trị đầy đủ (Chương 4 + Tích hợp) */}
+          <Route
+            path="/admin/*"
+            element={
+              <Suspense fallback={<div className="p-5 text-center text-secondary">Đang tải trang quản trị...</div>}>
+                <AdminApp />
+              </Suspense>
+            }
+          />
         </Routes>
+        <ToastStack />
       </Router>
     </StoreProvider>
   )
