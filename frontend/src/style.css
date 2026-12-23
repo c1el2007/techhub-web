@@ -1,42 +1,10 @@
 /* Phần lớn giao diện dùng class có sẵn của Bootstrap.
    File này chỉ viết thêm những gì Bootstrap không có. */
 
-body {
-  background: #f8fafc;
-}
-
-/* Logo và tên website ở đầu trang */
-.logo {
-  color: #0b1220;
-  font-size: 1.25rem;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.menu {
-  margin-right: auto; /* đẩy nút Đăng nhập sang bên phải */
-}
-
-/* Trên điện thoại: logo và nút Đăng nhập ở dòng 1, menu xuống dòng 2 */
-@media (max-width: 575px) {
-  .logo {
-    margin-right: auto;
-  }
-  .menu {
-    order: 1;
-    width: 100%;
-  }
-}
-
-/* Khung giới thiệu ở trang chủ */
-.hero {
+/* Nền xanh đậm: khung giới thiệu ở trang chủ và phần cuối trang */
+.navy {
   background: linear-gradient(120deg, #0b1220, #1e3a8a);
   color: white;
-}
-
-.footer {
-  background: #0b1220;
-  color: #cbd5e1;
 }
 
 /* Ảnh trong các ô: cùng tỉ lệ, phần thừa thì cắt bớt */
@@ -50,15 +18,10 @@ body {
   object-fit: cover;
 }
 
-.table-image {
-  width: 64px;
-  height: 48px;
-  object-fit: cover;
-  border-radius: 6px;
-}
-
+/* Tên sản phẩm và tên tin: chữ đậm vừa, không gạch chân */
 .card-link {
   color: #0b1220;
+  font-weight: 500;
   text-decoration: none;
 }
 
@@ -72,9 +35,17 @@ body {
   white-space: pre-line;
 }
 
-/* Bài viết và form đăng nhập: không để quá rộng */
+/* Bài viết: không để quá rộng */
 .article {
   max-width: 760px;
+}
+
+/* Hai class dùng cho trang quản trị và trang đăng nhập */
+.table-image {
+  width: 64px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 6px;
 }
 
 .login-form {

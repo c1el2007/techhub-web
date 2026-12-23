@@ -1,25 +1,21 @@
 // Thanh menu ở đầu trang
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import axios from "axios";
 
 function Header({ user, setUser }) {
-  const navigate = useNavigate();
-
-  async function handleLogout() {
-    await axios.post("/api/logout");
-    setUser(null);
-    navigate("/");
+  function handleLogout() {
+    axios.post("/api/logout").then(() => setUser(null));
   }
 
   return (
-    <header className="bg-white border-bottom sticky-md-top">
-      <div className="container d-flex flex-wrap align-items-center column-gap-3 py-2">
-        <Link to="/" className="logo">
+    <header className="bg-white border-bottom">
+      <div className="container d-flex flex-wrap align-items-center gap-3 py-2">
+        <Link to="/" className="fs-5 fw-bold text-dark text-decoration-none">
           <img src="/favicon.svg" alt="" width="32" /> TechHub
         </Link>
 
-        {/* NavLink tự thêm class "active" khi đang ở đúng trang đó */}
-        <nav className="menu nav nav-underline">
+        {/* Trên điện thoại: menu chiếm cả dòng thứ hai. Màn hình lớn: nằm cạnh logo */}
+        <nav className="nav nav-underline col-12 col-sm-auto order-last order-sm-0">
           <NavLink to="/products" className="nav-link">
             Sản phẩm
           </NavLink>
@@ -34,14 +30,11 @@ function Header({ user, setUser }) {
         </nav>
 
         {user ? (
-          <>
-            <span className="d-none d-md-inline">Xin chào, {user.full_name}</span>
-            <button className="btn btn-outline-secondary btn-sm" onClick={handleLogout}>
-              Đăng xuất
-            </button>
-          </>
+          <button className="btn btn-outline-secondary btn-sm ms-auto" onClick={handleLogout}>
+            Đăng xuất
+          </button>
         ) : (
-          <Link to="/admin" className="btn btn-outline-primary btn-sm">
+          <Link to="/admin" className="btn btn-outline-primary btn-sm ms-auto">
             Đăng nhập
           </Link>
         )}

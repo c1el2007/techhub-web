@@ -9,44 +9,33 @@ import { getErrorMessage } from "../utils";
 function Home() {
   const [products, setProducts] = useState([]);
   const [news, setNews] = useState([]);
-  const [message, setMessage] = useState("Đang tải...");
+  const [message, setMessage] = useState("");
 
   useEffect(() => {
-    loadData();
+    axios
+      .get("/api/products")
+      .then((res) => setProducts(res.data))
+      .catch((err) => setMessage(getErrorMessage(err)));
+    axios
+      .get("/api/news")
+      .then((res) => setNews(res.data))
+      .catch((err) => setMessage(getErrorMessage(err)));
   }, []);
-
-  async function loadData() {
-    try {
-      const productRes = await axios.get("/api/products");
-      const newsRes = await axios.get("/api/news");
-      setProducts(productRes.data);
-      setNews(newsRes.data);
-      setMessage("");
-    } catch (err) {
-      setMessage(getErrorMessage(err));
-    }
-  }
 
   return (
     <>
-      <section className="hero">
+      <section className="navy">
         <div className="container py-5">
           <div className="row align-items-center g-4">
             <div className="col-md-6">
               <h1 className="fw-bold">Đồ công nghệ cho học tập và làm việc</h1>
-              <p className="lead">
-                Xem giá và thông số của điện thoại, laptop, phụ kiện, và đọc tin công nghệ mới.
-              </p>
+              <p className="lead">Xem giá, thông số sản phẩm và đọc tin công nghệ.</p>
               <Link to="/products" className="btn btn-primary btn-lg">
                 Xem sản phẩm
               </Link>
             </div>
             <div className="col-md-6">
-              <img
-                src="/images/hero-showcase.jpg"
-                alt="Laptop, điện thoại, tai nghe và đồng hồ"
-                className="img-fluid rounded-4"
-              />
+              <img src="/images/hero-showcase.jpg" alt="" className="img-fluid rounded-4" />
             </div>
           </div>
         </div>
@@ -55,27 +44,17 @@ function Home() {
       <div className="container">
         {message && <p className="mt-5">{message}</p>}
 
-        <div className="d-flex justify-content-between align-items-center mt-5 mb-3">
-          <h2 className="h4 fw-bold mb-0">Sản phẩm mới</h2>
-          <Link to="/products">Xem tất cả</Link>
-        </div>
+        <h2 className="h4 fw-bold mt-5 mb-3">Sản phẩm mới</h2>
         <div className="row row-cols-2 row-cols-lg-4 g-3">
           {products.slice(0, 4).map((product) => (
-            <div className="col" key={product.id}>
-              <ProductCard product={product} />
-            </div>
+            <ProductCard key={product.id} product={product} />
           ))}
         </div>
 
-        <div className="d-flex justify-content-between align-items-center mt-5 mb-3">
-          <h2 className="h4 fw-bold mb-0">Tin tức mới</h2>
-          <Link to="/news">Xem tất cả</Link>
-        </div>
+        <h2 className="h4 fw-bold mt-5 mb-3">Tin tức mới</h2>
         <div className="row row-cols-1 row-cols-md-3 g-3">
           {news.slice(0, 3).map((item) => (
-            <div className="col" key={item.id}>
-              <NewsCard news={item} />
-            </div>
+            <NewsCard key={item.id} news={item} />
           ))}
         </div>
       </div>
