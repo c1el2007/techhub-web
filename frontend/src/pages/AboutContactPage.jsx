@@ -95,7 +95,7 @@ export default function AboutContactPage() {
                   <span className="contact-icon"><i className="bi bi-telephone-fill" aria-hidden="true" /></span>
                   <div>
                     <strong className="d-block small">Tổng đài tư vấn</strong>
-                    <span className="small text-secondary">{CONTACT.phone} · {CONTACT.hotlineDisplay}</span>
+                    <span className="small text-secondary">{CONTACT.phone}</span>
                   </div>
                 </li>
                 <li className="d-flex gap-3">

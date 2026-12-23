@@ -540,7 +540,7 @@ function ProductDetailContent({ id }) {
                   id="c-note"
                   rows={3}
                   className="form-control"
-                  placeholder="VD: Muốn nhận máy tại showroom Tây Sơn hoặc tư vấn trả góp sinh viên..."
+                  placeholder="VD: Muốn nhận máy tại showroom hoặc tư vấn trả góp sinh viên..."
                   value={consultForm.note}
                   onChange={(e) => setConsultForm({ ...consultForm, note: e.target.value })}
                 />

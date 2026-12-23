@@ -68,7 +68,7 @@ export default function Footer() {
               </li>
               <li className="mb-2">
                 <i className="bi bi-telephone me-2 text-info" aria-hidden="true" />
-                Hotline: {CONTACT.phone} ({CONTACT.hotlineDisplay})
+                Hotline: {CONTACT.phone}
               </li>
               <li className="mb-2">
                 <i className="bi bi-envelope me-2 text-info" aria-hidden="true" />

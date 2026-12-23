@@ -1,6 +1,6 @@
 # TechHub — Website Giới Thiệu Sản Phẩm & Tin Tức Công Nghệ
 
-> **Học phần:** Công nghệ Web — Trường Đại học Thủy lợi (TLU)  
+> **Học phần:** Công nghệ Web — Trường Đại học Thăng Long (TLU)  
 > **Đề tài 10 — Nhóm 2:** Website giới thiệu sản phẩm & tin tức công nghệ (React 19 + Vite + Bootstrap 5 + Reactstrap + Node.js/Express 5 + Multer + JWT + MySQL 8)
 
 ## Phân công & Tích hợp đầy đủ 4 thành viên nhóm 2
