@@ -1,6 +1,6 @@
 # Báo Cáo Thiết Kế & Triển Khai Cơ Sở Dữ Liệu — TechHub
 
-- **Học phần:** Công nghệ Web — Trường Đại học Thủy lợi (TLU)
+- **Học phần:** Công nghệ Web — Trường Đại học Thăng Long (TLU)
 - **Đề tài 10 — Nhóm 2:** Website giới thiệu sản phẩm & tin tức công nghệ (**TechHub**)
 - **Hệ quản trị CSDL:** MySQL 8 (`utf8mb4` / `utf8mb4_unicode_ci`)
 - **Phụ trách CSDL & Backend:** Phạm Văn Anh Tài — **Tích hợp & Tổng hợp:** Vũ Duy Phước, Nguyễn Quang An

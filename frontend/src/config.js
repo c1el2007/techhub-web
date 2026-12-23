@@ -13,14 +13,13 @@ export const PAGE_SIZE = {
 
 export const CONTACT = {
   phone: '1900 6868',
-  hotlineDisplay: '024 3852 2201',
   email: 'lienhe@techhub.vn',
-  address: '175 Tây Sơn, Đống Đa, Hà Nội',
+  address: 'Đường Nghiêm Xuân Yêm, Hà Nội',
   hours: '08:00 – 21:30 (Tất cả các ngày trong tuần)',
 }
 
 export const TEAM_INFO = {
-  course: 'Công nghệ Web — Trường Đại học Thủy lợi (TLU)',
+  course: 'Công nghệ Web — Trường Đại học Thăng Long (TLU)',
   topic: 'Đề tài 10 — Nhóm 2: Website giới thiệu sản phẩm & tin tức',
   frontendAuthor: 'Nguyễn Quang An',
   members: [
