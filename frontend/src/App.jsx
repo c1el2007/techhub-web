@@ -1,56 +1,68 @@
-import { Suspense, lazy } from 'react'
-import { BrowserRouter, MemoryRouter, Route, Routes } from 'react-router-dom'
-import MainLayout from './components/layout/MainLayout'
-import ScrollToTop from './components/ScrollToTop'
-import ToastStack from './components/ToastStack'
-import { StoreProvider } from './context/StoreContext'
-import AboutContactPage from './pages/AboutContactPage'
-import ComparePage from './pages/ComparePage'
-import HomePage from './pages/HomePage'
-import NewsDetailPage from './pages/NewsDetailPage'
-import NewsListPage from './pages/NewsListPage'
-import NotFoundPage from './pages/NotFoundPage'
-import ProductDetailPage from './pages/ProductDetailPage'
-import ProductListPage from './pages/ProductListPage'
-import SavedPage from './pages/SavedPage'
+// Khung của cả website: Header, nội dung trang, Footer
+import { useEffect, useState } from "react";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import axios from "axios";
+import Header from "./components/Header";
+import Footer from "./components/Footer";
+import Home from "./pages/Home";
+import Products from "./pages/Products";
+import ProductDetail from "./pages/ProductDetail";
+import News from "./pages/News";
+import NewsDetail from "./pages/NewsDetail";
+import Login from "./pages/Login";
+import AdminProducts from "./pages/AdminProducts";
+import AdminNews from "./pages/AdminNews";
+import AdminCategories from "./pages/AdminCategories";
 
-// Chỉ tải mã giao diện Quản trị khi người dùng truy cập /admin
-const AdminApp = lazy(() => import('./admin/AdminApp'))
+function App() {
+  const [user, setUser] = useState(null); // người đang đăng nhập, null là chưa đăng nhập
+  const [checking, setChecking] = useState(true); // đang hỏi server xem đã đăng nhập chưa
+  const { pathname } = useLocation(); // địa chỉ trang hiện tại, ví dụ /products
 
-const Router = import.meta.env.VITE_ROUTER === 'memory' ? MemoryRouter : BrowserRouter
+  // Mở website: hỏi server xem đã đăng nhập từ trước chưa
+  useEffect(() => {
+    axios
+      .get("/api/me")
+      .then((res) => setUser(res.data))
+      .catch(() => setUser(null))
+      .finally(() => setChecking(false));
+  }, []);
 
-export default function App() {
+  // Chuyển sang trang khác thì cuộn lên đầu trang
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  // Trang quản trị: chưa đăng nhập thì hiện form đăng nhập thay cho trang đó
+  function adminPage(page) {
+    if (checking) return <p className="container py-5">Đang tải...</p>;
+    if (!user) return <Login setUser={setUser} />;
+    return page;
+  }
+
+  // min-vh-100 và flex-grow-1: trang ngắn thì Footer vẫn nằm sát đáy màn hình
   return (
-    <StoreProvider>
-      <Router>
-        <ScrollToTop />
+    <div className="d-flex flex-column min-vh-100">
+      <Header user={user} setUser={setUser} />
+      <main className="flex-grow-1">
         <Routes>
-          {/* Các trang giao diện người dùng (dùng chung Header + Footer + Tiện ích) */}
-          <Route element={<MainLayout />}>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/products" element={<ProductListPage />} />
-            <Route path="/products/:id" element={<ProductDetailPage />} />
-            <Route path="/news" element={<NewsListPage />} />
-            <Route path="/news/:id" element={<NewsDetailPage />} />
-            <Route path="/compare" element={<ComparePage />} />
-            <Route path="/saved" element={<SavedPage />} />
-            <Route path="/contact" element={<AboutContactPage />} />
-            <Route path="/about" element={<AboutContactPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Route>
+          <Route path="/" element={<Home />} />
+          <Route path="/products" element={<Products />} />
+          <Route path="/products/:id" element={<ProductDetail />} />
+          <Route path="/news" element={<News />} />
+          <Route path="/news/:id" element={<NewsDetail />} />
 
-          {/* Giao diện quản trị đầy đủ (Chương 4 + Tích hợp) */}
-          <Route
-            path="/admin/*"
-            element={
-              <Suspense fallback={<div className="p-5 text-center text-secondary">Đang tải trang quản trị...</div>}>
-                <AdminApp />
-              </Suspense>
-            }
-          />
+          <Route path="/admin" element={<Navigate to="/admin/products" replace />} />
+          <Route path="/admin/products" element={adminPage(<AdminProducts />)} />
+          <Route path="/admin/news" element={adminPage(<AdminNews />)} />
+          <Route path="/admin/categories" element={adminPage(<AdminCategories />)} />
+
+          <Route path="*" element={<p className="container py-5">Không tìm thấy trang này.</p>} />
         </Routes>
-        <ToastStack />
-      </Router>
-    </StoreProvider>
-  )
+      </main>
+      <Footer />
+    </div>
+  );
 }
+
+export default App;
